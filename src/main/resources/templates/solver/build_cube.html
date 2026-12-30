@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{}, ~{::content}, ~{})}">
+<head>
+<title>Build Cube — Rubik's Solver</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<div class="section" style="max-width: 640px;">
+
+    <div class="page-header">
+        <p class="eyebrow">Full Cube Solve</p>
+        <h1 class="anim-title">Build Your Cube</h1>
+        <p>Select a color, then click stickers to paint them. Hold your cube with white on top and red facing you; the centres are already set.</p>
+    </div>
+
+    <div class="card anim-section">
+
+        <h3>Color Palette</h3>
+
+        <div class="palette" id="palette">
+            <div class="palette-swatch sticker-W" data-color="W" data-left="8" title="White"></div>
+            <div class="palette-swatch sticker-Y" data-color="Y" data-left="8" title="Yellow"></div>
+            <div class="palette-swatch sticker-R" data-color="R" data-left="8" title="Red"></div>
+            <div class="palette-swatch sticker-O" data-color="O" data-left="8" title="Orange"></div>
+            <div class="palette-swatch sticker-G" data-color="G" data-left="8" title="Green"></div>
+            <div class="palette-swatch sticker-B" data-color="B" data-left="8" title="Blue"></div>
+        </div>
+
+        <div id="builder-cube-net" class="cube-net">
+
+            <!-- ===================== -->
+            <!-- UP FACE (0-8) -->
+            <!-- ===================== -->
+            <div class="cube-face face-U">
+                <div th:each="i : ${#numbers.sequence(0, 8)}"
+                    class="sticker sticker-empty sticker-clickable"
+                    th:attr="data-index=${i + 0}">
+                </div>
+            </div>
+
+            <!-- ===================== -->
+            <!-- LEFT FACE (36-44) -->
+            <!-- ===================== -->
+            <div class="cube-face face-L">
+                <div th:each="i : ${#numbers.sequence(0, 8)}"
+                    class="sticker sticker-empty sticker-clickable"
+                    th:attr="data-index=${i + 36}">
+                </div>
+            </div>
+
+            <!-- ===================== -->
+            <!-- FRONT FACE (9-17) -->
+            <!-- ===================== -->
+            <div class="cube-face face-F">
+                <div th:each="i : ${#numbers.sequence(0, 8)}"
+                    class="sticker sticker-empty sticker-clickable"
+                    th:attr="data-index=${i + 9}">
+                </div>
+            </div>
+
+            <!-- ===================== -->
+            <!-- RIGHT FACE (18-26) -->
+            <!-- ===================== -->
+            <div class="cube-face face-R">
+                <div th:each="i : ${#numbers.sequence(0, 8)}"
+                    class="sticker sticker-empty sticker-clickable"
+                    th:attr="data-index=${i + 18}">
+                </div>
+            </div>
+
+            <!-- ===================== -->
+            <!-- BACK FACE (27-35) -->
+            <!-- ===================== -->
+            <div class="cube-face face-B">
+                <div th:each="i : ${#numbers.sequence(0, 8)}"
+                    class="sticker sticker-empty sticker-clickable"
+                    th:attr="data-index=${i + 27}">
+                </div>
+            </div>
+
+            <!-- ===================== -->
+            <!-- DOWN FACE (45-53) -->
+            <!-- ===================== -->
+            <div class="cube-face face-D">
+                <div th:each="i : ${#numbers.sequence(0, 8)}"
+                    class="sticker sticker-empty sticker-clickable"
+                    th:attr="data-index=${i + 45}">
+                </div>
+            </div>
+
+        </div>
+
+        <p class="builder-progress" id="progress-text">
+            6 / 54 painted
+        </p>
+
+        <p class="builder-status" id="build-status" role="status" aria-live="polite"></p>
+
+        <div style="display:flex; gap:var(--space-sm); margin-top:var(--space-sm);">
+
+            <button
+                type="button"
+                id="clear-btn"
+                class="btn-secondary">
+                Clear
+            </button>
+
+            <button
+                type="button"
+                id="scramble-btn"
+                class="btn-secondary">
+                Generate Scramble
+            </button>
+
+        </div>
+
+    </div>
+
+    <form
+        method="POST"
+        th:action="@{/solve/}"
+        id="build-form"
+        class="mt-3"
+        th:attr="data-initial-state=${buildState},data-initial-error=${buildError}">
+
+        <input type="hidden" name="source" value="build">
+
+        <input
+            type="hidden"
+            id="cube_state_input"
+            name="cube_state">
+
+        <button
+            type="submit"
+            id="submit-btn"
+            class="btn-primary"
+            disabled>
+
+            Solve This Cube →
+
+        </button>
+
+    </form>
+
+</div>
+
+<script th:inline="none">
+(function () {
+    const COLORS = ['W', 'Y', 'R', 'O', 'G', 'B'];
+    const COLOR_NAMES = { W: 'white', Y: 'yellow', R: 'red', O: 'orange', G: 'green', B: 'blue' };
+    // Centres never move on a real cube: Top W, Front R, Right G, Back O, Left B, Bottom Y.
+    const CENTRES = { 4: 'W', 13: 'R', 22: 'G', 31: 'O', 40: 'B', 49: 'Y' };
+    const PER_COLOR = 9;
+
+    let selectedColor = null;
+    const cubeState = new Array(54).fill(null);
+    let validationRequest = 0;   // ignores answers to older checks
+    let scrambleMoves = null;    // set while the cube shows a generated scramble
+
+    const paletteSwatches = document.querySelectorAll('.palette-swatch');
+    const stickers = document.querySelectorAll('#builder-cube-net .sticker');
+    const stickerByIndex = {};
+    stickers.forEach(s => { stickerByIndex[parseInt(s.dataset.index)] = s; });
+    const progressText = document.getElementById('progress-text');
+    const statusText = document.getElementById('build-status');
+    const submitBtn = document.getElementById('submit-btn');
+    const cubeStateInput = document.getElementById('cube_state_input');
+    const clearBtn = document.getElementById('clear-btn');
+    const scrambleBtn = document.getElementById('scramble-btn');
+    const form = document.getElementById('build-form');
+
+    function setStatus(text, kind) {
+        statusText.textContent = text || '';
+        statusText.classList.remove('is-error', 'is-ok', 'is-info');
+        if (kind) statusText.classList.add('is-' + kind);
+    }
+
+    function countOf(color) {
+        return cubeState.filter(c => c === color).length;
+    }
+
+    function paintSticker(index, color) {
+        if (cubeState[index] !== color) scrambleMoves = null;  // a manual change ends the scramble
+        cubeState[index] = color;
+        const el = stickerByIndex[index];
+        el.classList.remove('sticker-empty', 'sticker-W', 'sticker-Y', 'sticker-R', 'sticker-O', 'sticker-G', 'sticker-B');
+        el.classList.add(color ? 'sticker-' + color : 'sticker-empty');
+    }
+
+    function resetToCentres() {
+        for (let i = 0; i < 54; i++) paintSticker(i, null);
+        for (const i in CENTRES) {
+            paintSticker(parseInt(i), CENTRES[i]);
+            const el = stickerByIndex[i];
+            el.classList.remove('sticker-clickable');
+            el.classList.add('sticker-locked');
+            el.title = 'Centre pieces never move';
+        }
+    }
+
+    function updatePalette() {
+        paletteSwatches.forEach(s => {
+            const left = PER_COLOR - countOf(s.dataset.color);
+            s.dataset.left = left;
+            s.classList.toggle('exhausted', left <= 0);
+        });
+    }
+
+    function update() {
+        updatePalette();
+        const painted = cubeState.filter(c => c !== null).length;
+        progressText.textContent = painted + ' / 54 painted';
+        submitBtn.disabled = true;
+        cubeStateInput.value = '';
+
+        if (painted < 54) {
+            if (!statusText.classList.contains('is-error')) setStatus('');
+            return;
+        }
+        // All 54 painted: ask the server whether this cube can really exist.
+        const state = cubeState.join('');
+        const request = ++validationRequest;
+        setStatus('Checking your cube…', 'info');
+        fetch('/api/validate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'cube_state=' + encodeURIComponent(state),
+        })
+            .then(r => r.json())
+            .then(result => {
+                if (request !== validationRequest) return;
+                if (result.valid) {
+                    cubeStateInput.value = state;
+                    submitBtn.disabled = false;
+                    setStatus(scrambleMoves
+                        ? '✓ Scrambled with: ' + scrambleMoves + '. Ready to solve.'
+                        : '✓ This is a valid cube. Ready to solve.', 'ok');
+                } else {
+                    setStatus(result.message, 'error');
+                }
+            })
+            .catch(() => {
+                if (request !== validationRequest) return;
+                setStatus('Could not check the cube. Is the server running?', 'error');
+            });
+    }
+
+    paletteSwatches.forEach(function (swatch) {
+        swatch.addEventListener('click', function () {
+            paletteSwatches.forEach(s => s.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedColor = this.dataset.color;
+        });
+    });
+
+    stickers.forEach(function (sticker) {
+        sticker.addEventListener('click', function () {
+            const index = parseInt(this.dataset.index);
+            if (index in CENTRES) {
+                setStatus('Centre stickers are fixed: they never move on a real cube.', 'info');
+                return;
+            }
+            if (selectedColor === null) {
+                setStatus('Pick a color from the palette first.', 'info');
+                return;
+            }
+            if (cubeState[index] === selectedColor) {
+                // Clicking a sticker again with the same color clears it.
+                paintSticker(index, null);
+                setStatus('');
+                update();
+                return;
+            }
+            if (countOf(selectedColor) >= PER_COLOR) {
+                setStatus('All 9 ' + COLOR_NAMES[selectedColor] + ' stickers are already placed. '
+                    + 'Click a ' + COLOR_NAMES[selectedColor] + ' sticker again to remove it.', 'error');
+                return;
+            }
+            paintSticker(index, selectedColor);
+            setStatus('');
+            update();
+        });
+    });
+
+    clearBtn.addEventListener('click', function () {
+        resetToCentres();
+        setStatus('');
+        update();
+    });
+
+    scrambleBtn.addEventListener('click', function () {
+        scrambleBtn.disabled = true;
+        fetch('/api/scramble')
+            .then(r => r.json())
+            .then(result => {
+                for (let i = 0; i < 54; i++) paintSticker(i, result.state[i]);
+                scrambleMoves = result.moves;
+                setStatus('');
+                update();
+            })
+            .catch(() => setStatus('Could not get a scramble. Is the server running?', 'error'))
+            .finally(() => { scrambleBtn.disabled = false; });
+    });
+
+    form.addEventListener('submit', function (e) {
+        if (submitBtn.disabled) e.preventDefault();
+    });
+
+    resetToCentres();
+    // Coming back from a rejected submit: restore the painted stickers and show why.
+    const initialState = (form.dataset.initialState || '').toUpperCase();
+    if (initialState.length === 54) {
+        for (let i = 0; i < 54; i++) {
+            const c = initialState[i];
+            if (!(i in CENTRES)) paintSticker(i, COLORS.includes(c) ? c : null);
+        }
+    }
+    update();
+    if (form.dataset.initialError) setStatus(form.dataset.initialError, 'error');
+})();
+</script>
+</th:block>
+</body>
+</html>

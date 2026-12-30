@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{}, ~{::content}, ~{})}">
+<head>
+<title>Not Found</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<div class="section anim-section text-center" style="max-width: 600px; padding-top: var(--space-2xl);">
+
+    <div style="font-size: 5rem; animation: float 3s ease-in-out infinite; margin-bottom: var(--space-md);">
+        ❓
+    </div>
+
+    <h1 class="anim-title gradient-text" style="font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: var(--space-sm);">
+        Solve Record Not Found
+    </h1>
+
+    <p style="color: var(--ink-dim); font-size: 1rem; margin-bottom: var(--space-lg);">
+        That cube solve record does not exist.
+    </p>
+
+    <a th:href="@{/history/}" class="btn-primary">
+        View History
+    </a>
+
+</div>
+</th:block>
+</body>
+</html>

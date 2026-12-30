@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{}, ~{::content}, ~{})}">
+<head>
+<title>About — Rubik's Cube Solver</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<div class="section anim-section" style="max-width: 700px;">
+
+    <div class="page-header">
+        <p class="eyebrow">Behind the scenes</p>
+        <h1 class="anim-title">About This Project</h1>
+    </div>
+
+    <p style="font-size: 1.1rem; line-height: 1.8; color: var(--ink-dim); margin-bottom: var(--space-lg);">
+        This is a Rubik's Cube Solver built with Spring Boot.
+        It allows users to input a scrambled cube state,
+        visualize it, and get a step-by-step solution.
+    </p>
+
+    <div class="card anim-card" style="margin-bottom: var(--space-sm);">
+        <h3 style="color: var(--accent);">👨‍💻 Developer</h3>
+        <p style="color: var(--ink-dim); margin-top: 0.5rem;" th:text="${developerName}"></p>
+    </div>
+
+    <div class="card anim-card" style="margin-bottom: var(--space-lg);">
+        <h3 style="color: var(--accent);">🛠️ Built With</h3>
+        <p style="color: var(--ink-dim); margin-top: 0.5rem;">Java · Spring Boot · Thymeleaf · HTML · CSS</p>
+    </div>
+
+    <a th:href="@{/}" class="btn-primary">← Back to Home</a>
+
+</div>
+</th:block>
+</body>
+</html>

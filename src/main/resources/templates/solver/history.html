@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{}, ~{::content}, ~{})}">
+<head>
+<title>Solve History</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<div class="section" style="max-width: 800px;">
+
+    <div class="page-header">
+        <h1 class="anim-title">Solve history</h1>
+        <p th:text="${totalCount} + ' solve attempt' + (${totalCount} == 1 ? '' : 's')"></p>
+    </div>
+
+    <th:block th:if="${!solves.isEmpty()}">
+        <div class="card-stack">
+            <div class="card anim-card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);" th:each="solve : ${solves}">
+
+                <div>
+                    <span style="color: var(--accent); font-weight: 600; font-family: var(--font-mono);" th:text="'#' + ${solve.id}">
+                    </span>
+                    <span class="value" style="margin-left: var(--space-sm); letter-spacing: 1px;" th:text="${#strings.substring(solve.cubeState, 0, 18)} + '...'">
+                    </span>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+                    <span style="color: var(--ink-faint); font-size: 0.85rem;" th:text="${solve.createdDateShort}">
+                    </span>
+
+                    <span style="color: var(--ink-dim); font-size: 0.85rem; font-family: var(--font-mono);" th:if="${solve.status == 'solved'}" th:text="${solve.movesCount} + ' moves · ' + ${solve.solveTimeMs} + ' ms'">
+                    </span>
+
+                    <span th:class="'badge ' + (${solve.status == 'solved'} ? 'badge-success' : (${solve.status == 'failed'} ? 'badge-danger' : 'badge-warning'))" th:text="${solve.statusTitle}">
+                    </span>
+
+                    <a th:href="@{/solve/result/{id}/(id=${solve.id})}" class="btn-primary" style="padding: 0.5rem 1.1rem; font-size: 0.85rem;">
+                        View →
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </th:block>
+    <th:block th:if="${solves.isEmpty()}">
+        <div class="card anim-card" style="text-align: center; padding: var(--space-xl);">
+            <p style="color: var(--ink-dim); margin-bottom: var(--space-sm);">No solves yet.</p>
+            <a th:href="@{/solve/}" class="btn-primary">Solve a cube</a>
+        </div>
+    </th:block>
+
+</div>
+</th:block>
+</body>
+</html>

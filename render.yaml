@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: rubiks-solver
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rubiks-solver-db
+          property: connectionString
+
+databases:
+  - name: rubiks-solver-db
+    plan: free
+    region: singapore
+    databaseName: rubiks
+    user: rubiks

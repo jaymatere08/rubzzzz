@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(title, extraCss, content, extraJs)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:replace="${title}">Rubik's Cube Solver</title>
+    <meta name="description" content="A cinematic Rubik's Cube solver. Input your scramble, watch the engine reason through it, and replay every move.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link rel="stylesheet" th:href="@{/static/css/main.css(v=${cacheBust})}">
+
+    <th:block th:replace="${extraCss}"></th:block>
+</head>
+<body>
+
+    <!-- CUSTOM CURSOR -->
+    <div class="cursor-inner"></div>
+    <div class="cursor-outer"></div>
+
+    <!-- GRID OVERLAY -->
+    <div class="grid-horizontal-line"></div>
+    <div class="grid-lines">
+        <div class="grid-line"><div class="grid-dot top"></div><div class="grid-dot bottom"></div></div>
+        <div class="grid-line"><div class="grid-dot top"></div><div class="grid-dot bottom"></div></div>
+        <div class="grid-line"><div class="grid-dot top"></div><div class="grid-dot bottom"></div></div>
+        <div class="grid-line"><div class="grid-dot top"></div><div class="grid-dot bottom"></div></div>
+        <div class="grid-line">
+            <div class="grid-dot top"></div>
+            <div class="grid-dot bottom"></div>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a th:href="@{/}" class="logo">
+            <div class="logo-mark">
+                <div class="sq sticker-W"></div>
+                <div class="sq sticker-W"></div>
+                <div class="sq sticker-R"></div>
+                <div class="sq sticker-W"></div>
+                <div class="sq sticker-R"></div>
+                <div class="sq sticker-W"></div>
+                <div class="sq sticker-R"></div>
+                <div class="sq sticker-W"></div>
+                <div class="sq sticker-W"></div>
+            </div>
+            <span>Rubik's Solver</span>
+        </a>
+        <ul class="nav-links">
+            <li><a th:href="@{/}">Home</a></li>
+            <li><a th:href="@{/solve/}">Solve</a></li>
+            <li><a th:href="@{/build/}">Build</a></li>
+            <li><a th:href="@{/history/}">History</a></li>
+            <li><a th:href="@{/about/}">About</a></li>
+        </ul>
+    </nav>
+
+    <!-- PAGE HEADER BLOCK -->
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <th:block th:replace="${content}"></th:block>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>Rubik's Cube Solver — built with Spring Boot · designed with obsession</p>
+    </footer>
+
+    <script th:src="@{/static/js/main.js(v=${cacheBust})}"></script>
+    <th:block th:replace="${extraJs}"></th:block>
+
+</body>
+</html>

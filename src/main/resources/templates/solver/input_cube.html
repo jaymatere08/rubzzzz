@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{base :: layout(~{::title}, ~{}, ~{::content}, ~{})}">
+<head>
+<title>Input Cube — Rubik's Solver</title>
+</head>
+<body>
+<th:block th:fragment="content">
+<div class="section" style="max-width: 640px;">
+
+    <div class="page-header">
+        <p class="eyebrow">Full cube solve</p>
+        <h1 class="anim-title">Input your cube</h1>
+        <p>Enter the state of your scrambled Rubik's cube below.</p>
+    </div>
+
+    <div class="card anim-section">
+        <h3>Color legend</h3>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: var(--space-sm);">
+            <span class="move-tile"><span class="sq sticker-W" style="width:10px; height:10px; display:inline-block; margin-right:6px; vertical-align:-1px;"></span>White</span>
+            <span class="move-tile"><span class="sq sticker-Y" style="width:10px; height:10px; display:inline-block; margin-right:6px; vertical-align:-1px;"></span>Yellow</span>
+            <span class="move-tile"><span class="sq sticker-R" style="width:10px; height:10px; display:inline-block; margin-right:6px; vertical-align:-1px;"></span>Red</span>
+            <span class="move-tile"><span class="sq sticker-O" style="width:10px; height:10px; display:inline-block; margin-right:6px; vertical-align:-1px;"></span>Orange</span>
+            <span class="move-tile"><span class="sq sticker-B" style="width:10px; height:10px; display:inline-block; margin-right:6px; vertical-align:-1px;"></span>Blue</span>
+            <span class="move-tile"><span class="sq sticker-G" style="width:10px; height:10px; display:inline-block; margin-right:6px; vertical-align:-1px;"></span>Green</span>
+        </div>
+    </div>
+
+    <div class="card anim-section mt-3">
+        <h3>Cube state</h3>
+
+        <form method="POST">
+
+            <label for="cube_state"
+                   style="display:block; color: var(--ink-dim); font-size: 0.85rem; margin-bottom: 0.5rem;">
+                54 characters, one per sticker
+            </label>
+
+            <input
+                type="text"
+                name="cube_state"
+                id="cube_state"
+                th:class="${form.hasErrors()} ? 'form-input form-input-error' : 'form-input'"
+                th:placeholder="${form.placeholder}"
+                th:value="${form.value}"
+                maxlength="54"
+                autocomplete="off"
+            >
+
+            <p style="color: var(--ink-faint); font-size: 0.85rem; font-family: var(--font-mono); margin-top: 0.5rem; line-height: 1.6; letter-spacing: 0.3px;" th:text="${form.helpText}">
+            </p>
+
+            <ul style="list-style: none; margin-top: 0.5rem;" th:if="${form.hasErrors()}">
+                <li style="color: var(--danger); font-size: 0.9rem; padding: 0.2rem 0;" th:each="error : ${form.errors}" th:text="${error}"></li>
+            </ul>
+
+            <div style="display: flex; gap: var(--space-sm); margin-top: var(--space-md);">
+                <button type="submit" class="btn-primary">Analyse cube →</button>
+                <a th:href="@{/}" class="btn-secondary">Back</a>
+            </div>
+        </form>
+    </div>
+
+</div>
+</th:block>
+</body>
+</html>
